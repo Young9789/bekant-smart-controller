@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "top": -175,
+      "left": 215,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn0",
+      "top": 20,
+      "left": 260,
+      "attrs": {
+        "label": "UP",
+        "color": "green",
+        "key": "1"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": 105,
+      "left": 260,
+      "attrs": {
+        "label": "DOWN",
+        "color": "red",
+        "key": "2"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn2",
+      "top": 190,
+      "left": 260,
+      "attrs": {
+        "label": "M1",
+        "color": "blue",
+        "key": "3"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn3",
+      "top": 275,
+      "left": 260,
+      "attrs": {
+        "label": "M2",
+        "color": "yellow",
+        "key": "4"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "oled:GND",
+      "black",
+      []
+    ],
+    [
+      "esp:3V3",
+      "oled:VCC",
+      "red",
+      []
+    ],
+    [
+      "esp:22",
+      "oled:SCL",
+      "blue",
+      []
+    ],
+    [
+      "esp:21",
+      "oled:SDA",
+      "green",
+      []
+    ],
+    [
+      "btn0:1.l",
+      "esp:32",
+      "orange",
+      []
+    ],
+    [
+      "btn0:2.l",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "btn1:1.l",
+      "esp:33",
+      "orange",
+      []
+    ],
+    [
+      "btn1:2.l",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "btn2:1.l",
+      "esp:25",
+      "orange",
+      []
+    ],
+    [
+      "btn2:2.l",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "btn3:1.l",
+      "esp:26",
+      "orange",
+      []
+    ],
+    [
+      "btn3:2.l",
+      "esp:GND.2",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}
