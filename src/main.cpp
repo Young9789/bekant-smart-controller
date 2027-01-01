@@ -10,10 +10,12 @@ bool storage;
 struct Button {bool raw,down; uint32_t change,start;};
 Button b[4]={};
 String status="READY";
+void draw();
+#include "DeskWifi.h"
 void draw(){
   oled.clearDisplay();
   oled.setCursor(0,0); oled.setTextSize(1);
-  oled.print("BEKANT   SIMULATOR");
+  oled.print(address.length() ? "SIM "+address : String("SIM  WiFi offline"));
   oled.setCursor(0,16); oled.setTextSize(2);
   oled.printf("%d.%d cm",height/10,height%10);
   oled.setTextSize(1); oled.setCursor(0,40);
@@ -31,6 +33,7 @@ void setup(){
   if(!oled.begin(SSD1306_SWITCHCAPVCC,0x3C)) while(true) delay(1000);
   oled.setTextColor(SSD1306_WHITE);
   draw();
+  startNetwork();
 }
 void loop(){
   static uint32_t last=0;
@@ -42,6 +45,7 @@ void loop(){
     if(pressed!=k.raw){k.raw=pressed;k.change=now;}
     if(k.down==k.raw || now-k.change<30) continue;
     k.down=k.raw; dirty=true;
+    if(locked) continue;
     if(k.down){
       k.start=now; target=0;
       if(i<2) last=now-80;
@@ -55,6 +59,11 @@ void loop(){
       }else{target=preset[j]; status=String(keys[j])+" RECALL";}
     }else status="STOP";
   }
+  if(locked){
+    locked=false;
+    for(auto &key:b) locked |= key.down || key.raw;
+    networkTick(); delay(3); return;
+  }
   bool up=b[0].down,down=b[1].down;
   if(now-last>=80){
     last=now;
@@ -67,5 +76,6 @@ void loop(){
     dirty|=old!=height;
   }
   if(dirty) draw();
+  networkTick();
   delay(3);
 }
