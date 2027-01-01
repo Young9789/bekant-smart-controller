@@ -106,3 +106,7 @@ curl -X POST -H "X-Desk: sim" http://bekant.local/api/up
 | [src/DeskWifi.h](src/DeskWifi.h) | Wi-Fi 연결, mDNS, 웹 서버, API |
 | [src/page.h](src/page.h) | 웹 페이지 |
 | [include/secrets.example.h](include/secrets.example.h) | Wi-Fi 설정 예시 |
+
+## 라이선스
+
+이 프로젝트는 [MIT 라이선스](LICENSE)를 따릅니다.
