@@ -12,7 +12,7 @@ button{border:0;background:#263b40;color:inherit;border-radius:16px;font:bold 18
 button:active{background:#43625e}button:last-child{grid-column:span 2;color:#ffbaad;background:#462e30}
 span{display:block;color:#9dedca;font-weight:400;margin-top:5px}footer{font-size:13px;color:#acbdbb;margin-top:22px}
 </style>
-<main><header><b>BEKANT</b><small>가상 책상 · v0.3</small></header>
+<main><header><b>BEKANT</b><small>가상 책상 · v0.3.1</small></header>
 <section><p>현재 높이</p><strong id="h">—</strong> cm<meter min="650" max="1250" id="bar"></meter><p id="state">연결 중…</p></section>
 <div><button data-api="down">▼ 0.5 cm</button><button data-api="up">▲ 0.5 cm</button>
 <button data-api="memory/1">M1<span id="one">—</span></button>

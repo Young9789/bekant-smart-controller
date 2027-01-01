@@ -1,3 +1,4 @@
+#include <ESPmDNS.h>
 #include <WiFi.h>
 #include <WebServer.h>
 #include "secrets.h"
@@ -11,7 +12,7 @@ uint32_t retryAt=0;
 void sendState(){
   char json[300];
   snprintf(json,sizeof(json),
-    "{\"device\":\"BEKANT Smart Controller\",\"version\":\"0.3.0\",\"simulation\":true,"
+    "{\"device\":\"BEKANT Smart Controller\",\"version\":\"0.3.1\",\"simulation\":true,"
     "\"height\":%d,\"unit\":\"mm\",\"memory1\":%d,\"memory2\":%d,\"target\":%d,\"status\":\"%s\"}",
     height,preset[0],preset[1],target,status.c_str());
   server.sendHeader("Cache-Control","no-store");
@@ -20,9 +21,12 @@ void sendState(){
 
 void command(int action){
   // Browser requests must originate from the controller page.
-  if(server.header("X-Desk")!="sim" || server.hostHeader()!=address ||
-     (server.hasHeader("Origin") && server.header("Origin")!="http://"+address)){
-    server.send(403,"text/plain","Use the device IP and X-Desk: sim");
+  String host=server.hostHeader();
+  host.toLowerCase();
+  if(host.endsWith(":80")) host.remove(host.length()-3);
+  if(server.header("X-Desk")!="sim" || (host!=address && host!="bekant.local") ||
+     (server.hasHeader("Origin") && server.header("Origin")!="http://"+host)){
+    server.send(403,"text/plain","Use the device IP or bekant.local and X-Desk: sim");
     return;
   }
   bool held=false;
@@ -68,10 +72,29 @@ void startNetwork(){
   retryAt=millis();
 }
 
+bool mdnsReady=false;
+uint32_t mdnsAttempt=0;
+void stopName(){
+  if(mdnsReady) MDNS.end();
+  mdnsReady=false;
+}
+void publishName(){
+  mdnsAttempt=millis();
+  if(MDNS.begin("bekant")){
+    if(MDNS.addService("http","tcp",80)){
+      mdnsReady=true;
+      Serial.println("http://bekant.local/");
+      return;
+    }
+    MDNS.end();
+  }
+  Serial.println("mDNS failed; use OLED IP. Retrying in 15 seconds.");
+}
+
 void networkTick(){
   if(WiFi.status()!=WL_CONNECTED){
     if(address.length()){
-      server.stop(); address=""; draw();
+      stopName(); server.stop(); address=""; draw();
     }
     if(millis()-retryAt>=30000){
       retryAt=millis(); WiFi.reconnect();
@@ -81,10 +104,13 @@ void networkTick(){
   String ip=WiFi.localIP().toString();
   if(ip=="0.0.0.0") return;
   if(ip!=address){
-    if(address.length()) server.stop();
+    if(address.length()) {stopName(); server.stop();}
     address=ip; server.begin();
     Serial.println("http://"+address);
     draw();
+    publishName();
+  }else if(!mdnsReady && millis()-mdnsAttempt>=15000){
+    publishName();
   }
   server.handleClient();
 }

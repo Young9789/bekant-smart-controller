@@ -9,7 +9,7 @@ IKEA BEKANT 전동 책상용 스마트 컨트롤러를 목표로 하는 ESP32 �
 - 버튼으로 높이 조절 (65~125cm)
 - 높이 두 개(M1, M2) 저장 및 불러오기. 전원을 꺼도 유지됩니다.
 - OLED에 현재 높이, 저장된 높이, 상태, IP 주소 표시
-- 같은 네트워크의 브라우저에서 웹 페이지로 제어
+- 같은 네트워크의 브라우저에서 `http://bekant.local`로 접속해 제어
 - JSON API
 
 현재 높이는 저장되지 않으며, 다시 켜면 72cm에서 시작합니다.
@@ -54,7 +54,7 @@ ESP32 DevKit, SSD1306 OLED(128×64, I2C 주소 `0x3C`), 푸시 버튼 4개가 �
    pio device monitor
    ```
 
-4. OLED나 시리얼 모니터에 나오는 IP 주소를 브라우저에서 엽니다.
+4. 같은 Wi-Fi에 연결된 기기의 브라우저에서 <http://bekant.local>을 엽니다. 열리지 않으면 OLED나 시리얼 모니터에 나오는 IP 주소로 접속하세요. 네트워크나 기기에 따라 `.local` 주소(mDNS)를 지원하지 않을 수 있습니다.
 
 ### Wokwi에서 실행하기
 
@@ -82,14 +82,14 @@ ESP32 DevKit, SSD1306 OLED(128×64, I2C 주소 `0x3C`), 푸시 버튼 4개가 �
 | POST | `/api/stop` | 정지 |
 | POST | `/api/memory/1`, `/api/memory/2` | 저장된 높이로 이동 |
 
-높이 단위는 모두 mm입니다. POST 요청은 `X-Desk: sim` 헤더가 필요하고, 기기의 IP 주소로 직접 보내야 합니다.
+높이 단위는 모두 mm입니다. POST 요청은 `X-Desk: sim` 헤더가 필요하고, `bekant.local` 또는 기기의 IP 주소로 보내야 합니다.
 
 ```sh
-curl http://<기기 IP>/api/status
-curl -X POST -H "X-Desk: sim" http://<기기 IP>/api/up
+curl http://bekant.local/api/status
+curl -X POST -H "X-Desk: sim" http://bekant.local/api/up
 ```
 
-- `403`: 헤더가 없거나 주소가 기기의 IP와 다릅니다.
+- `403`: 헤더가 없거나, 주소가 `bekant.local` 또는 기기의 IP가 아닙니다.
 - `409`: 기기의 버튼이 눌려 있습니다. 정지 요청은 이때도 동작합니다.
 
 높이 저장은 기기의 버튼으로만 할 수 있습니다.
@@ -103,6 +103,6 @@ curl -X POST -H "X-Desk: sim" http://<기기 IP>/api/up
 | 파일 | 내용 |
 |---|---|
 | [src/main.cpp](src/main.cpp) | 버튼, 높이 이동, 저장, OLED 표시 |
-| [src/DeskWifi.h](src/DeskWifi.h) | Wi-Fi 연결, 웹 서버, API |
+| [src/DeskWifi.h](src/DeskWifi.h) | Wi-Fi 연결, mDNS, 웹 서버, API |
 | [src/page.h](src/page.h) | 웹 페이지 |
 | [include/secrets.example.h](include/secrets.example.h) | Wi-Fi 설정 예시 |
